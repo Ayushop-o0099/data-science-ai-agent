@@ -64,12 +64,3 @@ Without uploading a dataset, try `Predict FIFA final Brazil vs France`. The agen
 AutoML detects a likely target, decides between classification and regression, preprocesses numeric and categorical features, trains four baseline models, compares suitable test-set metrics, and saves the winning complete pipeline under `storage/models/`.
 
 Scores are estimates from one reproducible holdout split, not production guarantees. Identifier columns and obvious post-outcome score leakage are excluded when detected.
-
-## MultiSense multimodal RAG
-
-This repository also includes [MultiSense](multisense/README.md), a Python/Streamlit multimodal RAG assistant for text, PDFs, images, audio, and video. It uses Gemini multimodal embeddings, similarity retrieval, grounded answers with citations, and SQLite query history.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\multisense\requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run .\multisense\app.py
-```
