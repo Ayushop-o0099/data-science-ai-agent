@@ -26,6 +26,7 @@ output/
 .reference-ui/
 .ppt-build/
 demo_render_qa/
+resume_edit/
 *.inspect.ndjson
 
 # Editors and operating systems
@@ -33,4 +34,3 @@ demo_render_qa/
 Thumbs.db
 .idea/
 .vscode/
-
