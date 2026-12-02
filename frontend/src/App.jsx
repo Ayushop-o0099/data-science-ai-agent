@@ -32,13 +32,31 @@ function withApiResourceUrls(value) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API}${path}`, options);
-  const body = await response.json().catch(() => null);
-  if (body === null) {
-    throw new Error('The Data Autopilot API is not configured. Set VITE_API_URL in Netlify to your deployed backend URL ending in /api.');
+  // Free Render services sleep when idle. Retry transient wake-up errors so a
+  // user does not need to resend their upload or question manually.
+  const retryDelays = [0, 4000, 8000, 12000];
+  let lastFailure;
+
+  for (const delay of retryDelays) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    try {
+      const response = await fetch(`${API}${path}`, options);
+      const body = await response.json().catch(() => null);
+      if (response.ok && body !== null) return withApiResourceUrls(body);
+
+      const transient = body === null || [502, 503, 504].includes(response.status);
+      lastFailure = body?.detail || `Request failed (${response.status})`;
+      if (!transient) throw new Error(lastFailure);
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      lastFailure = error.message;
+    }
   }
-  if (!response.ok) throw new Error(body.detail || `Request failed (${response.status})`);
-  return withApiResourceUrls(body);
+
+  throw new Error(
+    'The analysis server is waking up. Please wait about one minute and try again.'
+    + (lastFailure ? ` (${lastFailure})` : '')
+  );
 }
 
 function Sidebar({ open, sessions, activeId, search, onSearch, onClose, onNew, onSelect, onDelete }) {
