@@ -1,0 +1,10 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Let Netlify serve the React application on any client-side route.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

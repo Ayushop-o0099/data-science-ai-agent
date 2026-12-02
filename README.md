@@ -46,6 +46,20 @@ cd ..
 
 Open `http://127.0.0.1:8000`.
 
+## Deploying the web app
+
+The React interface can be deployed to Netlify, but the Python AI API must be
+deployed separately to a Python-capable host such as Render or Railway.
+
+1. Deploy this repository's backend to Render/Railway with the start command
+   `uvicorn api:app --host 0.0.0.0 --port $PORT`.
+2. Add `GROQ_API_KEY` and `CORS_ORIGINS=https://YOUR-SITE.netlify.app` to that
+   backend host's environment variables.
+3. In Netlify, import this same GitHub repository. The included `netlify.toml`
+   uses `frontend` as the base directory and publishes the Vite build output.
+4. In Netlify site settings, add `VITE_API_URL` with the backend address plus
+   `/api` (for example, `https://your-api.onrender.com/api`), then redeploy.
+
 ## Demo workflow
 
 1. Start a new chat and upload `storage/uploads/fifa_match_predictions_dataset.csv`.

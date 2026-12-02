@@ -427,8 +427,10 @@ if frontend_dist.exists():
         Route("/", lambda _request: FileResponse(frontend_dist / "index.html")),
     ])
 
+cors_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
+
 app = Starlette(
     routes=routes,
-    middleware=[Middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"], allow_headers=["*"])],
+    middleware=[Middleware(CORSMiddleware, allow_origins=cors_origins, allow_methods=["*"], allow_headers=["*"])],
     exception_handlers={Exception: unhandled_error},
 )

@@ -6,7 +6,10 @@ import {
   RotateCcw, Search, Square, Sun, ThumbsDown, ThumbsUp, Trash2, X,
 } from 'lucide-react';
 
-const API = '/api';
+// In local development Vite proxies /api to the Python server.  In production,
+// set VITE_API_URL to the public URL of the deployed Python backend, for example
+// https://data-autopilot-api.onrender.com/api.
+const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 const suggestions = [
   'Run a quick health check on this dataset.',
   'Find missing values, duplicates, and risky columns.',
@@ -14,11 +17,25 @@ const suggestions = [
   'Predict FIFA final Brazil vs France using public data.',
 ];
 
+function apiResourceUrl(url) {
+  if (!url || /^https?:\/\//i.test(url) || API === '/api') return url;
+  return `${API}${url.replace(/^\/api/, '')}`;
+}
+
+function withApiResourceUrls(value) {
+  if (Array.isArray(value)) return value.map(withApiResourceUrls);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+    key,
+    key.endsWith('_url') && typeof item === 'string' ? apiResourceUrl(item) : withApiResourceUrls(item),
+  ]));
+}
+
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, options);
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.detail || `Request failed (${response.status})`);
-  return body;
+  return withApiResourceUrls(body);
 }
 
 function Sidebar({ open, sessions, activeId, search, onSearch, onClose, onNew, onSelect, onDelete }) {
@@ -50,7 +67,7 @@ function ModelEvaluator({modelUrl}){
     try{
       const form=new FormData();form.append('file',selected);
       const response=await fetch(`${modelUrl}/evaluate`,{method:'POST',body:form});
-      const body=await response.json();
+      const body=withApiResourceUrls(await response.json());
       if(!response.ok)throw new Error(body.detail||'Evaluation failed');
       setResult(body);
     }catch(e){setError(e.message)}finally{setBusy(false);if(file.current)file.current.value=''}
