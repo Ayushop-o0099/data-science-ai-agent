@@ -33,7 +33,10 @@ function withApiResourceUrls(value) {
 
 async function request(path, options = {}) {
   const response = await fetch(`${API}${path}`, options);
-  const body = await response.json().catch(() => ({}));
+  const body = await response.json().catch(() => null);
+  if (body === null) {
+    throw new Error('The Data Autopilot API is not configured. Set VITE_API_URL in Netlify to your deployed backend URL ending in /api.');
+  }
   if (!response.ok) throw new Error(body.detail || `Request failed (${response.status})`);
   return withApiResourceUrls(body);
 }
